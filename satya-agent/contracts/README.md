@@ -7,11 +7,12 @@ Hier liegen die Solidity-Verträge von Satya mit ihren Tests. Alle eigenen Vertr
 | `src/SatyaCelo.sol` | Register für Erklärungen, gebunden an Self Agent ID, ohne Admin | Läuft im Testnetz Celo Sepolia unter [`0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001`](https://celo-sepolia.blockscout.com/address/0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001) |
 | `src/credentials/SatyaHumanSBT.sol` | Nicht übertragbarer Nachweis „verifizierter Mensch“ (ERC-5192) | Getestet, nicht veröffentlicht |
 | `src/SatyaRegistry.sol` | Früheres Register mit eigenem HMN-Credential und Betreiber | Nur für die lokale Demo |
-| `src/currency/` | Entwurf einer nicht übertragbaren Währung für das eigene Wort, mit ausgeloster Jury ([Beschreibung](src/currency/README.md)) | Getestet, nicht veröffentlicht. Die Bausteine für Identität und Zufall fehlen noch |
+| `src/currency/` | Entwurf einer nicht übertragbaren Währung für das eigene Wort, mit ausgeloster Jury ([Beschreibung](src/currency/README.md)) | Getestet, nicht veröffentlicht. Der Baustein für Zufall fehlt noch |
+| `src/identity/` | Entwurf für das Datenschutzmodell von Version 2: ein Mensch, mehrere Rollen, die sich nicht verknüpfen lassen ([Beschreibung](src/identity/README.md)) | Getestet, nicht veröffentlicht. Self ist in den Tests eine Attrappe |
 
 ## Testen
 
-Du brauchst [Foundry](https://getfoundry.sh). Die Bibliotheken liegen fest im Ordner `lib/`: OpenZeppelin Contracts 5.7.0 und forge-std 1.17.0. Ein `git submodule update` ist nicht nötig.
+Du brauchst [Foundry](https://getfoundry.sh). Die Bibliotheken liegen fest im Ordner `lib/`: OpenZeppelin Contracts 5.7.0, forge-std 1.17.0 und für die anonymen Nachweise Semaphore 4.14.5 mit zwei Hilfsbibliotheken. Ein `git submodule update` ist nicht nötig.
 
 ```bash
 cd satya-agent/contracts
@@ -25,7 +26,7 @@ GitHub führt die Tests bei jeder Änderung und einmal pro Woche aus.
 - **Datenschutz:** Jede Erklärung speichert den Self-Nullifier, die Wallet und die Agent-ID öffentlich. So lassen sich alle Erklärungen eines Menschen dauerhaft verknüpfen. Der Vertrag ist deshalb nicht für echte Identitäten gedacht.
 - **`proveSelfContradiction` kann nie greifen:** Die Funktion sucht zwei gegensätzliche Erklärungen desselben Menschen zum selben Inhalt. Der Vertrag lässt aber nur eine Erklärung je Mensch und Inhalt zu und lehnt die zweite mit `AlreadyDeclared` ab, auch nach einem Widerruf. Kein Test zeigt einen erfolgreichen Aufruf.
 
-Version 2 muss beides lösen. Der Vertrag im Testnetz lässt sich nicht ändern, weil er keinen Admin und keinen Upgrade-Weg hat.
+Die beiden Entwürfe für Version 2 gehen das an: Namen lassen sich nicht mehr verknüpfen, und zwei Erklärungen eines Namens, die sich ausschließen, fallen ohne Jury. Widersprüche zwischen zwei Namen desselben Menschen bleiben unbemerkt. Der Vertrag im Testnetz lässt sich nicht ändern, weil er keinen Admin und keinen Upgrade-Weg hat.
 
 ## SatyaHumanSBT
 

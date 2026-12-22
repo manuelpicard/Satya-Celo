@@ -30,6 +30,7 @@ If there is no such proof, the answer is "undetermined". Satya is meant for peop
 | Credential `SatyaHumanSBT` for verified people | Written and tested, not deployed. An optional building block. |
 | Paid checks for software agents (x402) | Prototype on the test network. |
 | Satya Seal version 2 | Planned, see [Open points](#open-points). |
+| Privacy model for version 2 | [Draft](satya-agent/contracts/src/identity/README.md), not deployed, not audited. |
 | A Satya token | There is none today. If someone offers you one, it is not from this project. |
 | A currency for a person's word | [Draft](satya-agent/contracts/src/currency/README.md), not deployed, not audited. By design it cannot be bought, sold or sent. |
 
@@ -47,7 +48,7 @@ Version 1 must not be used with real identities. For every declaration it writes
 
 On Celo Sepolia, Self [accepts only test passports](https://docs.self.xyz/docs/agent-id/overview/). So the registry holds no real identities today.
 
-Version 2 is planned with an identifier that exists only inside Satya. One trade-off will remain: the more a person can be held to their declarations, the easier these can be linked. Version 2 has to say openly where it draws that line.
+The [draft for version 2](satya-agent/contracts/src/identity/README.md) uses Self only at the door, with an identifier that exists only inside Satya and changes every year. After that a person acts under names that nothing on the chain connects, as long as the app leaves time between the steps and someone else pays the fees. One trade-off remains: everything declared under one name can be linked, otherwise nobody could be held to it. And two names of one person can contradict each other without anyone noticing.
 
 ## How a verdict works
 
@@ -140,7 +141,7 @@ Code and documentation: [MIT](LICENSE). Two test photos, the C2PA trust lists an
 - Eine Lüge hat bisher keine Folgen. Die Funktion `proveSelfContradiction` sollte Menschen überführen, die sich selbst widersprechen. In Version 1 kann sie nie greifen, weil der Vertrag die zweite Erklärung schon vorher ablehnt.
 - Der Prüfdienst nutzt das Celo-Register noch nicht für sein Urteil. Er zeigt die Einträge nur daneben an.
 
-**Der Datenschutz.** Version 1 ist nicht für echte Identitäten geeignet. Sie schreibt zu jeder Erklärung das Self-Pseudonym, die Wallet und die Agent-ID öffentlich auf die Blockchain. Damit lassen sich alle Erklärungen eines Menschen verknüpfen, und löschen lässt sich dort nichts. Im Testnetz nimmt Self nur Test-Ausweise an, echte Identitäten stehen also nicht im Register. Version 2 ist mit einer Kennung geplant, die es nur innerhalb von Satya gibt. Eine Abwägung bleibt: Je besser ein Mensch für seine Erklärungen einstehen muss, desto leichter lassen sie sich verknüpfen.
+**Der Datenschutz.** Version 1 ist nicht für echte Identitäten geeignet. Sie schreibt zu jeder Erklärung das Self-Pseudonym, die Wallet und die Agent-ID öffentlich auf die Blockchain. Damit lassen sich alle Erklärungen eines Menschen verknüpfen, und löschen lässt sich dort nichts. Im Testnetz nimmt Self nur Test-Ausweise an, echte Identitäten stehen also nicht im Register. Der [Entwurf für Version 2](satya-agent/contracts/src/identity/README.md) benutzt Self nur am Einlass, mit einer Kennung, die es nur innerhalb von Satya gibt und die jedes Jahr wechselt. Danach handelt ein Mensch unter Namen, die auf der Blockchain nichts miteinander verbindet, solange die App Zeit zwischen den Schritten lässt und jemand anderes die Gebühren zahlt. Eine Abwägung bleibt: Alles, was unter einem Namen erklärt wird, lässt sich verknüpfen, sonst müsste niemand dafür einstehen. Und zwei Namen desselben Menschen können sich widersprechen, ohne dass es jemand merkt.
 
 **Mehr dazu.** Ausprobieren: siehe [Try it](#try-it). Einzelheiten zum Prüfdienst: [`satya/README.md`](satya/README.md). Zur Web-App: [`satya-agent/README.md`](satya-agent/README.md).
 

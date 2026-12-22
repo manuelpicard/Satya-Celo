@@ -1,6 +1,6 @@
 # Satya, a currency for a person's word (prototype)
 
-**Status: design prototype. Not audited, not deployed anywhere, not used by the app.** The identity adapter and the randomness adapter it needs do not exist yet; the tests use mocks.
+**Status: design prototype. Not audited, not deployed anywhere, not used by the app.** The [identity contract](../identity/README.md) it needs is a prototype too, the randomness adapter does not exist yet. The tests here use mocks for both. `test/identity/SatyaTogether.t.sol` runs currency, jury and identity together.
 
 Satya cannot be bought, sold or sent. Every account belongs to a verified human and holds at most 100 Satya, which is one full word. Whoever makes a statement puts a part of that word behind it. If the statement is refuted, the stake is gone and nobody receives it. Only time creates Satya.
 

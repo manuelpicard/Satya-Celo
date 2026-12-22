@@ -49,6 +49,7 @@ There is no owner, no upgrade and no way to look behind a name.
 - [`SatyaIdentity.sol`](SatyaIdentity.sol): the contract, implements [`ISatyaIdentity`](../interfaces/ISatyaIdentity.sol)
 - `test/identity/SatyaIdentityProofs.t.sol`: a year of one person with real proofs
 - `test/identity/SatyaIdentity.t.sol`: the rules, and a random test of "never more than two names"
+- `test/identity/SatyaTogether.t.sol`: identity, [currency and jury](../currency/README.md) together, one whole case with 120 people
 - `test/identity/fixtures/generate.mjs`: makes the real proofs (only needed when a statement changes)
 
 ```sh
