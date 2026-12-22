@@ -7,10 +7,7 @@ import os
 from pathlib import Path
 from playwright.async_api import async_playwright
 
-URL = os.environ.get(
-    "SATYA_DEMO_URL",
-    "https://3000-ik0hj4pg1fxauwdkyapdp-ca9f6603.sg2.manus.computer/",
-)
+URL = os.environ.get("SATYA_DEMO_URL", "http://localhost:3000/")
 OUT = Path(os.environ.get("SATYA_DEMO_DIR", Path(__file__).resolve().parents[1] / "demo-video"))
 RAW = OUT / "raw"
 

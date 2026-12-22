@@ -4,9 +4,9 @@ The buyer signs an EIP-3009 transfer authorization and retries the HTTP request
 with X-PAYMENT. Satya verifies the authorization with Celo's x402 facilitator,
 then settles through an explicitly configured path. The paid result is safe to
 release only after an on-chain receipt and the expected ERC-20 Transfer log are
-confirmed. Mainnet is fail-closed unless the settlement transaction carries a
-valid role-based ERC-8021 attribution tag (unless an operator explicitly opts
-out, which is not the hackathon-safe default).
+confirmed. Mainnet is fail-closed: only our own relayer with role-based ERC-8021
+attribution tags or the hosted Celo facilitator may settle there. There is no
+switch to override this.
 """
 from __future__ import annotations
 
@@ -168,7 +168,7 @@ class X402Config:
             return False
         # Mainnet (no override switch): either our own relayer that appends ERC-8021 role tags,
         # or the hosted Celo facilitator, which does not tag yet - there the payTo wallet is the
-        # attribution evidence the event accepts for x402. An untagged own relayer is refused.
+        # attribution evidence. An untagged own relayer is refused.
         if self.chain_id == 42220 and mode not in {"tagged-relayer", "hosted"}:
             return False
         if mode == "hosted":

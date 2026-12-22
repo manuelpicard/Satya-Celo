@@ -1,102 +1,75 @@
-# Satya – Celo-Prototyp für Herkunftserklärungen
+# Satya Web-App
 
-Satya ist eine Celo-Sepolia-dApp für überprüfbare, signierte Herkunftserklärungen. Sie kann feststellen, **welche Aussage zu einem passenden Content-Hash im Register steht**. Sie kann nicht beweisen, dass irgendein Inhalt durch KI oder einen Menschen erzeugt wurde, und verspricht ausdrücklich keine todsichere KI-Erkennung.
+Diese Web-App zeigt, welche Erklärungen zu einem Inhalt im Satya-Register auf Celo Sepolia stehen. Mit eigener Wallet und Self Agent ID kannst du auch selbst eine Erklärung abgeben. Was Satya insgesamt ist, steht im [README im Hauptordner](../README.md#deutsch).
+
+Die App stellt fest, **was jemand erklärt hat**. Sie beweist nicht, dass die Erklärung stimmt, und sie erkennt keine KI. Fehlt ein Eintrag, sagt das nichts über den Inhalt.
 
 ## Funktionen
 
-- Datei auswählen und SHA-256 lokal im Browser berechnen (bis 50 MB); der Demo-Button lädt ein Testbild und fragt den passenden Registereintrag live auf Celo Sepolia ab.
-- Text nach Satya `satya-text-v1` normalisieren und hashen oder einen vorhandenen SHA-256-Hash prüfen.
-- Registeraussagen, Urheber-Erklärungsart, Identitätsquelle, Zeitstempel und Widerspruchsstatus direkt aus `SatyaCelo` lesen.
-- EIP-1193-Wallet verbinden, auf Celo Sepolia wechseln und eine eingegebene Self Agent ID hinsichtlich Wallet-Eigentum, vorhandenem Menschenbeweis und dessen Aktualität prüfen.
-- Nur bei erfüllten Voraussetzungen kann eine Erklärung mit `declareAsHuman` erstellt werden. Die Wallet zeigt die Transaktion zur Bestätigung an; der Dienst signiert oder sendet sie nicht selbst.
-- Für optionale x402-Prüfungen erst den Preis ohne Inhaltsübermittlung abfragen. Betrag, Asset, Netzwerk und Empfänger werden vor dem separaten Wallet-Signierschritt angezeigt. Erst nach der EIP-3009-Autorisierung übermittelt der Browser den ausgewählten Inhalt an den Prüfdienst.
+- **Inhalt nachschlagen:** Du wählst eine Datei bis 50 MB, fügst einen Text ein oder gibst einen SHA-256-Hash an. Den Hash berechnet dein Browser, und nur er geht an den Server. Die App liest dazu Erklärungen, Zeitpunkte und Widersprüche aus `SatyaCelo`.
+- **Selbst erklären:** Du verbindest deine Wallet und gibst deine Self Agent ID an. Die App prüft, ob sie dir gehört und ob der Menschen-Nachweis noch gilt. Erst dann kannst du `declareAsHuman` in deiner Wallet bestätigen. Die App signiert und sendet nichts selbst.
+- **Bezahlte Prüfung (x402):** Die App fragt zuerst nur den Preis ab. Betrag, Währung, Netz und Empfänger siehst du vor der Freigabe in der Wallet. Der Inhalt geht erst danach an den Prüfdienst.
 
-## Live-Demo-Video
+**Nutze im Testnetz nur Test-Ausweise.** Jede Erklärung schreibt dein Self-Pseudonym, deine Wallet und deine Agent-ID öffentlich und dauerhaft auf die Blockchain. Mehr dazu unter [Datenschutz](../README.md#deutsch).
 
-- [Satya-Demo (MP4, 16,6 Sekunden, 1280×720)](demo-video/satya-demo.mp4)
-- [Deutsche Untertitel (SRT)](demo-video/satya-demo.de.srt)
-- [Posterbild](demo-video/satya-demo-poster.png)
+## Starten
 
-Der Clip zeigt die echte Produktoberfläche und einen zuvor live gelesenen Celo-Sepolia-Registerbefund. Die x402-Karte zeigt eine Testnet-Quote; es wurde während der Aufnahme keine Zahlung signiert oder ausgelöst. Eine Testnet-Quote bzw. ein gespeicherter UI-Aufnahmebeleg ist kein Beweis für Inhaltserzeugung. Der Clip enthält nur zurückhaltende, synthetisch erzeugte UI-Sounds, keine gesprochene Narration.
-
-### Videoaufnahme reproduzieren
-
-Voraussetzungen: laufende Satya-Webapp, erreichbarer x402-Backenddienst für die unverbindliche Quote, Python-Pakete aus `requirements-demo.txt`, Chromium und FFmpeg. Der Aufnahme-Workflow sendet weder Wallet-Signaturen noch Zahlungen.
+Du brauchst Node.js 20 oder neuer.
 
 ```bash
-npm install
-npm run build
-npm run start -- --hostname 0.0.0.0 --port 3000
+npm ci
+npm run dev
 ```
 
-In einem zweiten Terminal:
+Dann öffnest du <http://localhost:3000>. Für den fertigen Build nimmst du `npm run build` und `npm run start`.
+
+## Einstellungen
+
+Ohne eigene Werte liest die App den Vertrag auf Celo Sepolia. Eigene Werte kommen in eine Datei `.env.local`, die Git ignoriert.
+
+| Variable | Wofür |
+|---|---|
+| `CELO_RPC_URL` | Zugang zum Netz, sonst der öffentliche von Celo Sepolia |
+| `NEXT_PUBLIC_SATYA_CELO_ADDRESS` | Adresse eines anderen Registers |
+| `NEXT_PUBLIC_CELO_ATTRIBUTION_CODE` | Kennung nach ERC-8021. Ohne sie bleibt der Knopf zum Erklären gesperrt |
+| `SATYA_X402_URL` | Adresse des Prüfdienstes für bezahlte Prüfungen, sonst `http://127.0.0.1:8000` |
+| `NEXT_PUBLIC_SATYA_X402_PAY_TO_SEPOLIA` | Erlaubter Zahlungsempfänger im Testnetz. Ohne ihn wird keine Zahlung signiert |
+
+Zahlungen im Mainnet sind abgeschaltet. Lass den Schalter `NEXT_PUBLIC_SATYA_MAINNET_X402` aus. Private Schlüssel gehören nie in diese Einstellungen.
+
+| Celo Sepolia (Testnetz) | |
+|---|---|
+| Chain ID | `11142220` |
+| RPC | `https://forno.celo-sepolia.celo-testnet.org` |
+| SatyaCelo | [`0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001`](https://celo-sepolia.blockscout.com/address/0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001) |
+| Self Agent ID Registry | `0x043DaCac8b0771DD5b444bCC88f2f8BBDBEdd379` |
+| Test-USDC für x402 | `0x01C5C0122039549AD1493B8220cABEdD739BC44E` |
+
+## Verträge
+
+Die Solidity-Verträge mit ihren Tests liegen in [`contracts/`](contracts/README.md).
+
+## Demo-Video
+
+- [Video (MP4, 17 Sekunden)](demo-video/satya-demo.mp4)
+- [Deutsche Untertitel](demo-video/satya-demo.de.srt)
+- [Standbild](demo-video/satya-demo-poster.png)
+
+Das Video vom Oktober 2026 zeigt die echte Oberfläche und einen Eintrag aus dem Testnetz. Während der Aufnahme wurde nichts signiert und nichts bezahlt.
+
+So nimmst du es neu auf. Dafür müssen die App und für die Preisabfrage auch der Prüfdienst laufen, außerdem brauchst du Chromium und FFmpeg:
 
 ```bash
 python3 -m pip install -r requirements-demo.txt
 python3 -m playwright install chromium
-SATYA_DEMO_URL=http://localhost:3000 \
-  SATYA_DEMO_DIR="$PWD/demo-video" \
-  python3 scripts/record_demo.py
+SATYA_DEMO_DIR="$PWD/demo-video" python3 scripts/record_demo.py
 SATYA_DEMO_DIR="$PWD/demo-video" python3 scripts/render_demo_video.py
 ```
 
-Für Systeme mit bereits installiertem Chromium kann `CHROMIUM_PATH=/usr/bin/chromium` gesetzt werden. `record_demo.py` nimmt Live-UI-Zustände auf; `render_demo_video.py` baut daraus den MP4-Clip mit Schlusskarte und Audioeffekten.
+Ist Chromium schon installiert, setzt du `CHROMIUM_PATH`, zum Beispiel auf `/usr/bin/chromium`.
 
-## Lokal starten
+## Weitere Dokumente
 
-```bash
-npm install
-npm run dev
-```
-
-Öffne <http://localhost:3000>. Eine EVM-Wallet wie MetaMask wird nur für die Self-Prüfung/Erklärung und den optionalen x402-Schritt benötigt. Der Browserproxy liefert bei unerreichbarem x402-Backend eine Fehlermeldung, statt eine Zahlung auszulösen.
-
-## Konfiguration
-
-Standardmäßig werden Celo Sepolia und der Satya-Contract verwendet. Optional:
-
-```env
-CELO_RPC_URL=https://forno.celo-sepolia.celo-testnet.org
-NEXT_PUBLIC_SATYA_CELO_ADDRESS=0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001
-SATYA_X402_URL=http://127.0.0.1:8000
-```
-
-`SATYA_X402_URL` muss auf einen Satya-Backenddienst mit `POST /api/x402/verify` zeigen. Es werden keine privaten Schlüssel aus der Frontendkonfiguration gelesen. Lokale `.env`-Dateien sind in `.gitignore` ausgeschlossen.
-
-## Celo Sepolia
-
-| Wert | Angabe |
-|---|---|
-| Chain ID | `11142220` |
-| RPC | `https://forno.celo-sepolia.celo-testnet.org` |
-| SatyaCelo | `0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001` |
-| Self Agent ID Registry | `0x043DaCac8b0771DD5b444bCC88f2f8BBDBEdd379` |
-| x402-Test-USDC | `0x01C5C0122039549AD1493B8220cABEdD739BC44E` |
-| Explorer | [SatyaCelo in Blockscout](https://celo-sepolia.blockscout.com/address/0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001) |
-
-## Soulbound Human Credential
-
-Der Foundry-Vertrag für das Self-verifizierte, nicht übertragbare Menschennachweis-Credential liegt versioniert unter [`contracts/`](contracts/README.md). Er implementiert ERC-5192, beschränkt Claims auf einen Self-Nullifier und unterstützt explizite Recovery für dieselbe Person. Die vollständigen Design-, Datenschutz- und Testhinweise stehen in [`contracts/README.md`](contracts/README.md).
-
-Der neue SBT ist **noch nicht auf Celo Sepolia deployed** und noch nicht an einen Mint-/Recovery-Button im Frontend angeschlossen. Das Deployment-Skript ist testnet-only; kein Deployment oder Wallet-Transaktion wurde in dieser Arbeit ausgelöst.
-
-Die Solidity-Dependencies sind im Git-Repository als taggepinnten Submodule (`openzeppelin-contracts v5.7.0`, `forge-std v1.17.0`) abgelegt. Nach einem normalen Clone lassen sie sich so laden und testen:
-
-```bash
-git submodule update --init --recursive
-cd contracts && forge test
-```
-
-## Sicherheits- und Produktgrenzen
-
-Das Register weist signierte Erklärungen nach. Es beweist nicht unabhängig, wer einen Inhalt tatsächlich erstellt hat. Ein Self-Menschenbeweis attestiert die Erfüllung der Self-Prüfung für ein Konto; er macht die Inhaltserklärung nicht automatisch wahr. Ein fehlender Registereintrag bedeutet **nicht**, dass der Inhalt menschlich erstellt wurde. x402 in dieser Demo ist auf Celo Sepolia und Test-USDC begrenzt. Es wird keine Mainnet-Zahlung durch Satya angeboten oder ohne ausdrückliche Wallet-Freigabe initiiert.
-
-## Entwicklungsstand
-
-Der TypeScript-Check und `next build` sind erfolgreich. GitHub-Push, öffentliche Videoveröffentlichung und Hackathon-Registrierung sind nicht Teil dieses lokalen Pakets; sie bleiben bis zu einer ausdrücklichen Freigabe aus. Die geprüfte Frist und die noch offenen Hackathon-Voraussetzungen stehen in [`docs/HACKATHON_READINESS.md`](docs/HACKATHON_READINESS.md); der allgemeine Übergabestatus steht in [`TODO.md`](TODO.md).
-
-
-**Aktualisierung 26.10.2026:** Die neueste Hackathon-Einschätzung mit aktuellem Track-Fit und ERC-8021/x402-Blocker steht in [`docs/HACKATHON_READINESS_2026-10-26.md`](docs/HACKATHON_READINESS_2026-10-26.md). Diese Fassung ergänzt den älteren Stand unter `docs/HACKATHON_READINESS.md`.
-
-
-**Security- und Attribution-Baseline (26.10.2026):** Next.js 15.5.28 und PostCSS 8.5.31; `npm audit` meldet null Advisories. Die ERC-8021-/x402-Weiterarbeit und ihre Stop-Bedingungen stehen im [Hackathon-Finish-Plan](plan.md) und in der [Security-Baseline](docs/SECURITY_BASELINE_2026-10-26.md).
+- [`docs/technical-references.md`](docs/technical-references.md): Quellen zu Self und x402, Stand 6. Oktober 2026
+- [`docs/SECURITY_BASELINE_2026-10-26.md`](docs/SECURITY_BASELINE_2026-10-26.md): Stand der Abhängigkeiten am 26. Oktober 2026. Seitdem hält Dependabot sie aktuell
+- [`docs/archive/hackathon-2026/`](docs/archive/hackathon-2026/README.md): Unterlagen zum Celo-Hackathon. Die Teilnahme wurde am 2. November 2026 aufgegeben

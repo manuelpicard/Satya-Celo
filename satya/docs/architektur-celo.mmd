@@ -5,22 +5,22 @@ flowchart TB
     A["KI-Agent"] -->|registriert sich| E["ERC-8004<br/>Identity Registry"]
   end
 
-  subgraph SAT["2 · SatyaCelo — ownerless, kein Admin"]
+  subgraph SAT["2 · SatyaCelo, ohne Admin"]
     direction LR
     D["Herkunft erklären<br/>nur Mensch · mit KI · von KI"]
-    N["Jede Aussage trägt den Nullifier<br/>→ eine Person, eine Stimme"]
-    F["proveSelfContradiction<br/>jeder darf Lügen widerlegen"]
+    N["Jede Erklärung trägt den Nullifier<br/>eine Erklärung je Person und Inhalt"]
+    F["Zurückziehen möglich<br/>Ersetzen nicht"]
     D --> N --> F
   end
 
   subgraph CHK["3 · Prüfdienst"]
     direction LR
     C["C2PA gegen<br/>offizielle Trust List"] --> V["Urteil<br/>nur Beweise sind sicher"]
-    R["Register auf Celo"] --> V
+    R["Register auf Celo"] -.->|"nur daneben angezeigt"| V
   end
 
   subgraph PAY["4 · Bezahlung je Anfrage"]
-    X["x402 · 0,01 USDC über EIP-3009<br/>kein Konto, kein Schlüssel, keine Rechnung"]
+    X["x402 · 0,01 USDC über EIP-3009<br/>kein Konto, kein API-Schlüssel"]
   end
 
   ID --> SAT

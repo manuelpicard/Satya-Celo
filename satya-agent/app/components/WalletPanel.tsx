@@ -126,7 +126,7 @@ export default function WalletPanel({ contentHash, onDeclared }: { contentHash: 
           <option value={1}>Mit KI-Unterstützung erstellt</option>
         </select>
         <button className="primary" onClick={declare} disabled={busy || !eligible || !attributionReady}>{busy ? "Wallet / Celo wartet…" : "Erklärung in Wallet bestätigen"}<span>↗</span></button>
-        {!attributionReady && <small className="quote-hint">Transaktion gesperrt: Setze erst den gültigen ERC-8021-App-Code aus dem Loops-Projekt. Es gibt keinen ungetaggten Fallback.</small>}
+        {!attributionReady && <small className="quote-hint">Transaktion gesperrt: Es ist kein gültiger ERC-8021-App-Code eingestellt. Ohne ihn sendet die App nichts.</small>}
         {!validHash && <small>Prüfe zuerst Text, Datei oder Hash; die Erklärung muss an genau diesen Content-Hash gebunden sein.</small>}
       </div>}
     </>}

@@ -1,6 +1,7 @@
-# Satya auf Celo – Arbeitsstand
+# Satya auf Celo: Deployment und Messwerte vom Oktober 2026
 
-Stand: 5. Okt 2026. Hackathon „Agents on Open Rails" (Celo), Kick-off 6. Okt 12:00 GMT.
+Dieses Dokument hält den Stand vom 5. Oktober 2026 fest. Am 22. Dezember 2026 wurden überholte
+Teile entfernt. Den aktuellen Stand nennt das [README im Hauptordner](../../README.md#deutsch).
 
 Das Projekt hieß bis zum 5. Oktober *Satyagiri* und heißt jetzt **Satya**. Python-Paket,
 Verträge, Umgebungsvariablen (`SATYA_*`) und EIP-712-Domänen tragen den neuen Namen.
@@ -8,7 +9,7 @@ Der Vertrag wurde als `SatyaCelo` neu deployt und verifiziert; der alte Vertrag
 `0x10Eb7811B477304999933544d1eBC0592D5E3B17` ist obsolet. Weil sich die EIP-712-Domäne
 von „Satyagiri" auf „Satya" geändert hat, wurden lokale Chain und Testkorpus neu gebaut.
 
-## Live-Deployment (Celo Sepolia, Chain-ID 11142220)
+## Deployment im Testnetz (Celo Sepolia, Chain-ID 11142220)
 
 | Was | Adresse / Wert |
 |---|---|
@@ -23,7 +24,7 @@ von „Satyagiri" auf „Satya" geändert hat, wurden lokale Chain und Testkorpu
 
 Mainnet-Gegenstücke: Self Agent ID `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944`, ERC-8004 `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`, USDC `0xcebA9300f2b948710d2653dD7B07f33A8B32118C`, Facilitator https://api.x402.celo.org.
 
-## Konten (Schlüssel in `.secrets/`, nicht im Repo)
+## Test-Wallets (Schlüssel nicht im Repository)
 - Deployer / Dienst-Empfänger: (Adresse nicht veröffentlicht) (1 CELO vom Celo-Faucet)
 - Agent-Käufer (zahlt per x402): (Adresse nicht veröffentlicht) (20 USDC vom Circle-Faucet)
 
@@ -68,47 +69,37 @@ signierte Autorisierung des Käufers selbst bei USDC ein und zahlt das Gas
 | davon falsch | 1 | 5 |
 | falsche KI-Beschuldigung | 0 | 3 |
 
-Der eine Fehler ist Fall 22 (Mallory, verifiziert, konsistente Lüge). Nach Aufdeckung
-des Widerspruchs sinkt er auf 0 – das ist der Celo-Beitrag.
+Der eine Fehler ist Fall 22 (Mallory, verifiziert, lügt). In einem zweiten Lauf sperrt der
+Betreiber des lokalen Demo-Registers Mallory, dann sinkt der Fehler auf 0. Der Vertrag auf
+Celo hat keine solche Sperre.
 
-## Live-Sybil-Beweis (echte Daten auf Celo Sepolia)
-Drei Self-Agent-IDs, zwei verschiedene Wallets, **ein einziger Mensch**:
+## Ein Mensch mit mehreren Wallets (Celo Sepolia)
 
-| Self agentId | Besitzer-Wallet | Nullifier |
-|---|---|---|
-| 1 | (Wallet nicht veröffentlicht) | (Nullifier nicht veröffentlicht) |
-| 2 | (Wallet nicht veröffentlicht) | derselbe |
-| 3 | (Wallet nicht veröffentlicht) | derselbe |
+Im Testnetz gehörten drei Self-Agent-IDs mit zwei Wallets zum selben Nullifier, also zum
+selben Test-Ausweis: `sameHuman(1,2) = true`. In einem einfachen Register hätte diese Person
+drei Stimmen. Bei Satya hat sie genau eine.
 
-`sameHuman(1,2) = true`. In einem naiven Register hätte diese Person drei Stimmen; bei Satya hat sie genau eine.
-
-## Code (neu für den Hackathon)
-- `contracts/src/SatyaCelo.sol` – ownerless, Self-Agent-ID-gebunden, permissionlose Betrugsaufdeckung
+## Code für Celo
+- `contracts/src/SatyaCelo.sol` – ohne Admin, an Self Agent ID gebunden
 - `contracts/src/interfaces/ISelfAgentRegistry.sol`, `IIdentityRegistry8004.sol`
-- `contracts/test/SatyaCelo.t.sol` + `test/mocks/Mocks.sol` – 29 Tests, alle grün (46 im Repo gesamt)
+- `contracts/test/SatyaCelo.t.sol` + `test/mocks/Mocks.sol` – Tests
 - `contracts/script/DeployCelo.s.sol`
 - `satya/x402.py` – x402-Bezahlschicht (v1, siehe oben), Verify über Celo-Facilitator, Settlement über Facilitator **oder** direkt per EIP-3009
 - `satya/celo_ledger.py` – Leser für das On-Chain-Register
 - `satya/server.py` – neue Routen `/api/celo/status`, `/api/celo/herkunft/{hash}`, `/api/x402/verify`, `/.well-known/agent.json`
 - `demo/celo_flow.py` – End-to-End-Ablauf gegen die Live-Chain
 
-## Dienst-Start
+## Dienst starten
 
-Bevorzugt über das Startskript, das Celo **und** das lokale Demo-Register für den
-Testkorpus verbindet (lokale Anvil-Chain muss laufen):
+Das Startskript verbindet den Dienst mit dem Register auf Celo Sepolia. Läuft dazu eine lokale
+Anvil-Chain, verbindet es auch das Demo-Register für den Testkorpus:
 
 ```bash
-./demo/serve.sh 8000
+X402_PAY_TO=<deine Wallet-Adresse> bash demo/serve.sh 8000
 ```
-Öffentlich: https://8000-ik0hj4pg1fxauwdkyapdp-ca9f6603.sg2.manus.computer
 
 ## Offen
-- **Umbenennung abgeschlossen**: alle 47 Dateien, Vertrag neu deployt und verifiziert,
-  66 Tests grün, x402-Ablauf gegen den neuen Vertrag bestätigt
-- **Registrierung beim Hackathon** (Luma: https://lu.ma/uk27jw1q) – erfordert Nutzerfreigabe,
-  da ein öffentlicher Tweet Teil der Einreichung ist
-- Öffentliches Git-Repository als Link für die Jury
-- Demo-Video / Pitch
-- `proveSelfContradiction` live: nur mit zwei echten Self-Agenten desselben Menschen
-  vorführbar (Self-App mit echtem Ausweis). In den Foundry-Tests mit Mocks abgedeckt.
-- Mainnet-Deployment (bewusst nicht erfolgt; Testnetz genügt für die Einreichung)
+
+- `proveSelfContradiction` kann in Version 1 nie greifen. Der Vertrag lehnt die zweite Erklärung
+  desselben Menschen zum selben Inhalt vorher ab. Version 2 muss das lösen.
+- Ein Mainnet-Deployment gibt es bewusst nicht.

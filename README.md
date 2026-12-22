@@ -2,88 +2,145 @@
 
 [![CI](https://github.com/manuelpicard/Satya-Celo/actions/workflows/ci.yml/badge.svg)](https://github.com/manuelpicard/Satya-Celo/actions/workflows/ci.yml)
 
-**Verifiable provenance for digital content on Celo — and an honest "undetermined" when nothing can be proven.**
-*(Deutsch: siehe unten.)*
+**Satya Seal: a verified person stands behind a piece of content, and anyone can check it.**
 
-*satya* (सत्य) is Sanskrit for "truth". Satya does **not** claim to detect AI. It answers a narrower question: *what can be cryptographically proven about where this content came from?*
+*satya* (सत्य) is Sanskrit for "truth". [Auf Deutsch](#deutsch)
 
-> **Status (1 Nov 2026):** hackathon prototype for [Agents on Open Rails](https://www.loops.house/agents-on-open-rails). The registry runs on **Celo Sepolia (testnet)**. There is **no Celo mainnet deployment yet**, and the x402 / ERC-8021 mainnet path is not production-ready. Tests have not yet been re-run on the latest commit (see "Verification status").
+> Satya shows **who** declares something, not that it is true.
+
+## The idea
+
+AI detectors guess, and sometimes they accuse the wrong person. Satya does not guess, and it does not claim to recognise AI. It asks a question that can be answered: does someone stand behind this content?
+
+1. A person proves with [Self](https://docs.self.xyz/docs/agent-id/overview/) that they are a real, unique human. This uses the chip in a passport or ID card and a zero-knowledge proof. Satya never sees the passport data.
+2. That person declares on the Celo blockchain: *"This content is mine, made without AI."*
+3. Anyone can look up the declaration. It carries a pseudonym, not a name.
+
+If there is no such proof, the answer is "undetermined". Satya is meant for people who create and publish: writers, artists and editorial teams.
+
+## Status
+
+**Prototype, December 2026. Test network only, not audited, not ready for real use.**
+
+| Part | State |
+|---|---|
+| Registry contract `SatyaCelo`, version 1 | Runs on the **Celo Sepolia test network** at [`0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001`](https://celo-sepolia.blockscout.com/address/0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001), source code verified. Not on mainnet. |
+| Web app (`satya-agent/`) | Runs locally. It looks up declarations and can send your own from your wallet. There is no public website. |
+| Checking service (`satya/`) | Runs locally. It checks C2PA signatures and seals and gives a verdict. |
+| Credential `SatyaHumanSBT` for verified people | Written and tested, not deployed. An optional building block. |
+| Paid checks for software agents (x402) | Prototype on the test network. |
+| Satya Seal version 2 | Planned, see [Open points](#open-points). |
+| A Satya token | There is none today. If someone offers you one, it is not from this project. |
+
+## Limits
+
+- **A proof is not the truth.** A verified person can lie. In our own test set of 22 cases, "Mallory" declares an AI text as made without AI, and Satya gives a verdict that is certain but wrong. That was 1 of 9 certain verdicts. The set is small and our own, so it does not show how accurate Satya is in general.
+- **No proof means nothing.** A missing entry is neither a sign of AI nor a sign of human work.
+- **A lie has no consequences yet.** Version 1 accepts one declaration per person and content. It can be withdrawn, but not replaced. The function `proveSelfContradiction` was meant to expose people who contradict themselves. It can never succeed in version 1, because the contract already rejects the second declaration.
+- **"Unique" is only as good as Self.** Self derives its identifier [per passport](https://reports.zksecurity.xyz/reports/celo-self-audit/), so a person with two passports may count twice.
+- **The checking service does not use the Celo registry for its verdict yet.** It only shows the entries next to the verdict. The verdict "a person vouches for it" still depends on an older demo registry on a local chain.
+
+## Privacy
+
+Version 1 must not be used with real identities. For every declaration it writes the Self pseudonym (nullifier), the wallet and the agent ID to a public blockchain. All declarations of one person can be linked to each other and to every agent this person has registered with Self Agent ID. Nothing on a blockchain can be deleted.
+
+On Celo Sepolia, Self [accepts only test passports](https://docs.self.xyz/docs/agent-id/overview/). So the registry holds no real identities today.
+
+Version 2 is planned with an identifier that exists only inside Satya. One trade-off will remain: the more a person can be held to their declarations, the easier these can be linked. Version 2 has to say openly where it draws that line.
 
 ## How a verdict works
 
-A verdict is **certain** only if a proof from an identifiable, accountable party was verified. Hints never change a verdict. If no proof exists, the answer is `UNBESTIMMT` (undetermined) — missing metadata or a missing registry entry never proves human authorship.
+A verdict counts as certain only if a cryptographic proof from an identifiable party was checked. Certain means it is certain **who** declared something. Metadata, open watermarks and similarity are only hints. They are shown, but they never decide. The code uses German names.
 
-| Verdict | Certain | Basis |
-|---|---|---|
-| `KI_NACHGEWIESEN` | yes | C2PA signature from a trusted AI provider, a registered AI-provider entry, or an honest "made with AI" seal |
-| `MENSCH_BEZEUGT` | yes | Seal/registry entry of a verified human (Self Agent ID / HMN credential) |
-| `KAMERA_NACHGEWIESEN` | yes | C2PA signature from a trusted capture device |
-| `WIDERSPRUCH` | no | Valid proofs contradict each other |
-| `HERKUNFT_GEBROCHEN` | no | Content changed after it was signed |
-| `UNBESTIMMT` | no | No verifiable proof |
+| Verdict | Meaning | Certain | Based on |
+|---|---|---|---|
+| `KI_NACHGEWIESEN` | AI was involved | yes | C2PA signature of an AI provider on the official trust list, entry by a registered AI provider, or an honest "made with AI" seal |
+| `MENSCH_BEZEUGT` | A person vouches for it | yes | Seal or registry entry of a verified person (older demo registry, see [Limits](#limits)) |
+| `KAMERA_NACHGEWIESEN` | Signed by a camera | yes | C2PA signature of a trusted capture device |
+| `WIDERSPRUCH` | Contradiction | no | Valid proofs contradict each other |
+| `HERKUNFT_GEBROCHEN` | Changed after signing | no | The content no longer matches its signature |
+| `UNBESTIMMT` | Undetermined | no | No proof that can be checked |
 
-The verdict function (`satya/satya/verdict.py`) is pure and deterministic.
+The rule is a small function without side effects: [`satya/satya/verdict.py`](satya/satya/verdict.py).
 
-## Known limits — please read
+## Try it
 
-- **A proof shows who made a statement, not that it is true.** In our own 22-case demo corpus, the case "Mallory lies" (a verified human falsely declares AI text as human-made) produced one *certain but wrong* verdict in the first evaluation run (8 of 9 certain verdicts correct). That is the designed limit, not a bug: false statements are attributable and sanctionable, but not impossible. A later run reports 9/9, but in that run the lying signer is no longer treated as a verified human, so it does not demonstrate a fix. See `satya/demo/auswertung.json` (phases 1 and 2).
-- The corpus is small and internal; it is **not** evidence of general accuracy.
-- A proof-of-personhood alone does not prove that a person created a specific file.
-- On-chain identifiers (Self nullifier, HMN person id) are publicly readable. There is no anonymity guarantee; review linkability before any mainnet use.
-- Demo keys are the **public Anvil development accounts**, derived at runtime in `satya/satya/devkeys.py`. Never use them with real funds or on mainnet.
-
-## Hackathon eligibility — please read
-
-Satya was not started from zero during the event. The first prototype (Python engine, `SatyaRegistry` / `SatyaCelo` on Celo Sepolia, a Sepolia x402 flow and a 22-case test corpus) is documented in the project's own notes dated **5 October 2026**, one day before the kickoff on 6 October. The event rules say that code is written during the hackathon. Whether this project qualifies has **not been confirmed with the organizers**, and we do not claim that it does (see [`satya-agent/docs/HACKATHON_READINESS_2026-10-26.md`](satya-agent/docs/HACKATHON_READINESS_2026-10-26.md)).
-
-Not mentioned in the three documents dated 5 October (`satya/docs/celo-stand.md`, `Satya-Konzept.md`, `Satya-Celo.md`) and added afterwards: the ERC-5192 soulbound credential (`SatyaHumanSBT`), the wallet and x402-quote flow of the Next.js dApp, the ERC-8021 attribution module and mainnet settlement guard (`satya/satya/attribution.py`, `x402.py`), and — added on 1–2 November 2026 and visible in this repository's commit history — the runtime derivation of demo keys, the removal of the untagged-mainnet override, and the spend policy / receipt ledger for "Build with buy" (`satya/satya/purchases.py`, `satya/docs/build-with-buy.md`).
-
-## What is in this repository
-
-```
-satya/          Python engine + FastAPI service (verdict logic, C2PA check, seals, x402 gateway, demo corpus, tests)
-satya-agent/    Next.js dApp (hash in browser, read registry, wallet actions) + Solidity contracts (Foundry)
-  contracts/      SatyaCelo.sol (ownerless provenance registry, Self + ERC-8004), SatyaRegistry.sol (legacy),
-                  SatyaHumanSBT.sol (ERC-5192 soulbound human credential, not deployed)
-```
-
-- **Provenance on Celo:** statements by a Self-verified human, a Self agent, or an ERC-8004 agent are bound to a content hash. ERC-8004 agents can only declare `AI_GENERATED`.
-- **x402:** a paid verification endpoint (`POST /api/x402/verify`); the buyer signs an EIP-3009 authorization after seeing amount, asset, network and recipient. Wallet actions always stay with the user.
-- **Testnet deployment (Celo Sepolia):** `SatyaCelo` `0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001`; ERC-8004 agent id 453. Testnet tokens have no value.
-
-## Run it (not re-tested on the latest commit)
-
-Prerequisites: Python 3.11+, Node 20+, and optionally [Foundry](https://book.getfoundry.sh/).
+Every block starts in the main folder of this repository.
 
 ```bash
-# Python service: read-only against the live Celo Sepolia register
-pip install -r satya/requirements.txt
-cd satya && X402_PAY_TO=<your own payout address> ./demo/serve.sh 8000
+# Check a file or a text on your own computer (Python 3.12 or newer, output in German)
+cd satya
+pip install -r requirements.txt
+python -m satya pruefen demo/corpus/01_bild_ki_openai_original.png
+python -m satya pruefen --text "Any text"
 
-# dApp
-cd satya-agent && npm install && npm run build && npm run start
-
-# Contracts (libraries are vendored in contracts/lib: OpenZeppelin v5.7.0, forge-std v1.17.0)
-cd satya-agent/contracts && forge test
+# The same as a web page on http://localhost:8000
+uvicorn satya.server:app --port 8000
 ```
 
-Notes:
-- `demo/serve.sh` also wires the legacy local demo register if `demo/deployment.json` exists. That part needs a local Anvil chain and the separate `human-token` repository (not included here); the Celo Sepolia path does not.
-- The private demo CA keys (`satya/demo/pki/*.key`) are not part of this repository. Regenerate them locally with `python3 demo/make_demo_ca.py`. `.secrets/` and `*.key` are git-ignored; never commit generated keys.
+```bash
+# Web app on http://localhost:3000 (Node.js 20 or newer)
+cd satya-agent
+npm ci
+npm run build
+npm run start
+```
 
-## Verification status
+```bash
+# Contract tests, needs Foundry (https://getfoundry.sh)
+cd satya-agent/contracts
+forge test
+```
 
-- Last known: TypeScript check and Next.js production build passed; earlier states reported 60/60 Foundry and 20/20 Python tests.
-- **Not yet re-verified on the latest commit:** Python tests (a dependency install was blocked in the authoring environment) and Foundry tests. A pure-logic property check of the verdict function (20,000 random evidence sets) found no violation of the core guarantee; this does not replace the test suite.
-- `tests/test_x402_policy.py` and `tests/test_purchases.py` (22 tests) were run locally with stubbed third-party imports; the rest of the suite still needs a normal environment.
-- No mainnet payment, signature or deployment has been made from this repository.
+GitHub runs the Python tests, the contract tests and the app build on every push and once a week. The badge at the top shows the latest result.
+
+The demo keys in this repository are the public test accounts of the Anvil tool. Never use them for real funds.
+
+## Folders
+
+| Folder | Content |
+|---|---|
+| [`satya/`](satya/README.md) | Checking service in Python: C2PA, seals, verdict, x402, test set |
+| [`satya-agent/`](satya-agent/README.md) | Web app (Next.js) |
+| [`satya-agent/contracts/`](satya-agent/contracts/README.md) | Solidity contracts with tests (Foundry) |
+| [`satya/docs/`](satya/docs) | Background: concept, Celo details, research (German) |
+
+## Open points
+
+Before anyone uses Satya for real, this has to be done:
+
+1. Build version 2 with better privacy: an identifier that exists only inside Satya, and nothing personal on the blockchain.
+2. Decide what happens after a false declaration.
+3. Connect the checking service to the Celo registry.
+4. Have the contracts audited independently and complete a data protection impact assessment (GDPR).
+
+Until then there is no mainnet deployment and no real payment.
+
+## License
+
+Code and documentation: [MIT](LICENSE). Two test photos, the C2PA trust lists and the bundled Solidity libraries belong to others and keep their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 
 ## Deutsch
 
-Satya ist ein Celo-System für **nachvollziehbare Herkunft** digitaler Inhalte — kein universeller KI-Detektor. Ein Urteil gilt nur dann als **sicher**, wenn ein kryptografischer Nachweis einer haftbaren Stelle geprüft wurde; sonst lautet es ehrlich **unbestimmt**. Ein Nachweis belegt, *wer* etwas erklärt, nicht, dass es wahr ist.
+**Satya Seal: Ein verifizierter Mensch steht für einen Inhalt ein, und jeder kann das prüfen.**
 
-Stand: Prototyp auf **Celo Sepolia (Testnet)**, noch kein Mainnet-Deployment. Bekannte Grenzen (insbesondere der Fall „Mallory lügt“), die Teststatus-Einschränkungen und die Bedeutung der Demo-Schlüssel stehen oben. Das ausführliche Konzept: [`satya/docs/Satya-Konzept.md`](satya/docs/Satya-Konzept.md), Celo-Details: [`satya/docs/Satya-Celo.md`](satya/docs/Satya-Celo.md).
+> Satya belegt, **wer** etwas erklärt, nicht, dass es wahr ist.
 
-**Teilnahmeberechtigung:** Der erste Prototyp ist in den Projektnotizen auf den 5. Oktober 2026 datiert, einen Tag vor dem Kick-off. Ob das nach der Regel „Code wird während des Hackathons geschrieben“ zählt, ist mit den Veranstaltern **nicht geklärt**; wir behaupten es nicht. Was nachweislich später dazukam, steht im Abschnitt „Hackathon eligibility“.
+**Die Idee.** KI-Detektoren raten und beschuldigen dabei manchmal die Falschen. Satya rät nicht und behauptet nicht, KI zu erkennen. Ein Mensch weist mit [Self](https://docs.self.xyz/docs/agent-id/overview/) nach, dass er ein echter, einmaliger Mensch ist. Das läuft über den Chip im Ausweis und einen Zero-Knowledge-Nachweis. Satya sieht die Ausweisdaten nie. Danach erklärt dieser Mensch auf der Celo-Blockchain: „Dieser Inhalt ist von mir, ohne KI.“ Jeder kann die Erklärung nachschlagen. Sie trägt ein Pseudonym, keinen Namen. Fehlt so ein Nachweis, lautet die Antwort „unbestimmt“. Gedacht ist Satya für Kreative, Autoren und Redaktionen.
+
+**Der Stand.** Das hier ist ein Prototyp vom Dezember 2026. Er läuft nur im Testnetz Celo Sepolia, ist nicht unabhängig geprüft und nicht für den echten Einsatz bereit. Es gibt keine öffentliche Website und kein Mainnet. Einen Satya-Token gibt es heute nicht. Wer dir einen anbietet, gehört nicht zu diesem Projekt.
+
+**Die Grenzen.**
+
+- Ein Nachweis ist nicht die Wahrheit. Auch ein verifizierter Mensch kann lügen. In unserem Testkorpus mit 22 Fällen war deshalb eines von 9 sicheren Urteilen falsch.
+- Fehlt ein Nachweis, sagt das nichts aus, weder für noch gegen KI.
+- Eine Lüge hat bisher keine Folgen. Die Funktion `proveSelfContradiction` sollte Menschen überführen, die sich selbst widersprechen. In Version 1 kann sie nie greifen, weil der Vertrag die zweite Erklärung schon vorher ablehnt.
+- Der Prüfdienst nutzt das Celo-Register noch nicht für sein Urteil. Er zeigt die Einträge nur daneben an.
+
+**Der Datenschutz.** Version 1 ist nicht für echte Identitäten geeignet. Sie schreibt zu jeder Erklärung das Self-Pseudonym, die Wallet und die Agent-ID öffentlich auf die Blockchain. Damit lassen sich alle Erklärungen eines Menschen verknüpfen, und löschen lässt sich dort nichts. Im Testnetz nimmt Self nur Test-Ausweise an, echte Identitäten stehen also nicht im Register. Version 2 ist mit einer Kennung geplant, die es nur innerhalb von Satya gibt. Eine Abwägung bleibt: Je besser ein Mensch für seine Erklärungen einstehen muss, desto leichter lassen sie sich verknüpfen.
+
+**Mehr dazu.** Ausprobieren: siehe [Try it](#try-it). Einzelheiten zum Prüfdienst: [`satya/README.md`](satya/README.md). Zur Web-App: [`satya-agent/README.md`](satya-agent/README.md).
+
+**Die Lizenz.** Code und Dokumentation stehen unter der [MIT-Lizenz](LICENSE). Fremdes Material steht in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

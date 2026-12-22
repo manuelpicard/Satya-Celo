@@ -1,4 +1,4 @@
-> **Historischer Stand (26.–31. Oktober 2026).** Aktueller Status: siehe [`../README.md`](../README.md). Einige Punkte unten sind überholt, z. B. ist das Repository inzwischen öffentlich.
+> **Historischer Stand (26.–31. Oktober 2026).** Aktueller Status: siehe [`README.md`](../../../../README.md). Einige Punkte unten sind überholt, z. B. ist das Repository inzwischen öffentlich.
 
 # Satya – Übergabe und verbleibende Schritte
 
@@ -16,7 +16,7 @@
 - [x] Foundry nach `forge clean` vollständig frisch gebaut: **60/60 Tests** bestanden. Separates Python-Testpaket: **20/20 Tests** bestanden.
 - [x] x402-Backendstatus geprüft: Port 8000 war zunächst frei. Ein temporärer lokaler Starttest funktionierte, aber `/api/celo/status` meldete `celo: null` und `x402: null` (keine Konfiguration); der Prozess wurde wieder beendet.
 - [x] Offizielle Loops-House-Frist geprüft: Anmeldung und Einreichung bis **9. November 2026, 09:00 GMT**, Gewinnerbekanntgabe am 13. November.
-- [x] Hackathon-Anforderungen und Satya-Lücken in [`docs/HACKATHON_READINESS.md`](docs/HACKATHON_READINESS.md) dokumentiert.
+- [x] Hackathon-Anforderungen und Satya-Lücken in [`HACKATHON_READINESS.md`](HACKATHON_READINESS.md) dokumentiert.
 - [x] Lokaler Git-Commit erstellt; das quellcodebereinigte Übergabe-ZIP `satya-agent-celo.zip` wurde erstellt und geprüft.
 
 ## Offen / Freigabe erforderlich
@@ -43,7 +43,7 @@
 - [ ] **ERC-8004-Agentenkarte korrekt und auffindbar:** Chain-spezifische Registry-Adresse, Agent-ID, Satya-V2-Contract, tatsächliches Asset/Preis und klare Trust-/Verdict-Grenzen müssen zusammenpassen.
 - [ ] **Jury-taugliches Paket:** README, Submission-Text und Demo nennen exakt, was kryptografisch bewiesen wird, was unbestimmt bleibt, welche Transaktion prüfbar ist und welche Teile noch vom Veranstalter/Walletinhaber abhängen. Keine erfundenen Nutzer, Aktivität oder Settlements.
 
-Details und Stop-Grenzen: [`plan.md`](plan.md) sowie [`docs/HACKATHON_READINESS_2026-10-26.md`](docs/HACKATHON_READINESS_2026-10-26.md).
+Details und Stop-Grenzen: [`plan.md`](plan.md) sowie [`HACKATHON_READINESS_2026-10-26.md`](HACKATHON_READINESS_2026-10-26.md).
 
 
-Sicherheitsbasis ist aktualisiert: Next.js 15.5.28 und PostCSS 8.5.31; `npm audit` meldet null Advisories im Lockfile-Diagramm zum 26.10.2026. Die Build-/TypeScript-Prüfung und tatsächliche UI-Integration des Loops-App-Codes stehen noch aus. Einzelheiten: [`docs/SECURITY_BASELINE_2026-10-26.md`](docs/SECURITY_BASELINE_2026-10-26.md).
+Sicherheitsbasis ist aktualisiert: Next.js 15.5.28 und PostCSS 8.5.31; `npm audit` meldet null Advisories im Lockfile-Diagramm zum 26.10.2026. Die Build-/TypeScript-Prüfung und tatsächliche UI-Integration des Loops-App-Codes stehen noch aus. Einzelheiten: [`SECURITY_BASELINE_2026-10-26.md`](../../SECURITY_BASELINE_2026-10-26.md).
