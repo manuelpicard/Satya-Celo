@@ -18,7 +18,7 @@ LIMITS = (
     "nachweislich nicht sicher feststellen: Gute KI-Ausgaben sind statistisch nicht von menschlichen "
     "unterscheidbar, Wasserzeichen lassen sich entfernen, Metadaten abstreifen und lokale "
     "Open-Source-Modelle markieren gar nichts. Ein Nachweis belegt, WER etwas erklärt, nicht, dass "
-    "die Erklärung wahr ist. Falsche Erklärungen sind aber zurechenbar und werden sanktioniert."
+    "die Erklärung wahr ist. Eine falsche Erklärung lässt sich zurechnen, hat aber bisher keine Folgen."
 )
 
 HEADLINES = {
@@ -48,8 +48,7 @@ def decide(evidence: list[Evidence]) -> tuple[Verdict, bool, str, str]:
         expl = (
             f"Es liegen sich widersprechende Nachweise vor: KI-Beteiligung laut {_issuers(ai)}, "
             f"aber „ohne KI“ laut {_issuers(human + capture)}. Mindestens eine Stelle hat eine falsche "
-            "Erklärung abgegeben oder einen Schlüssel verloren. Der Fall ist öffentlich nachvollziehbar "
-            "und kann als Betrug gemeldet werden."
+            "Erklärung abgegeben oder einen Schlüssel verloren. Der Fall ist öffentlich nachvollziehbar."
         )
     elif ai:
         v = Verdict.AI_PROVEN
@@ -58,8 +57,7 @@ def decide(evidence: list[Evidence]) -> tuple[Verdict, bool, str, str]:
         v = Verdict.HUMAN_ATTESTED
         expl = (
             f"Verifizierte Menschen haben haftbar erklärt, diesen Inhalt ohne KI erstellt zu haben: {_issuers(human)}. "
-            "Das beweist die Erklärung und ihre Urheber, nicht deren Wahrheit; eine nachgewiesene Falscherklärung "
-            "führt zur dauerhaften Sperre der Person."
+            "Das beweist die Erklärung und ihre Urheber, nicht deren Wahrheit."
         )
         if capture:
             expl += f" Zusätzlich liegt eine signierte Kamera-Aufnahme vor ({_issuers(capture)})."
