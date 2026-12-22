@@ -42,8 +42,11 @@ python simulations/satya_currency.py   # needs numpy
 - The numbers assume that jurors find 60 % of the lies they review. Nobody has measured that.
 - "Made without AI" often cannot be settled. The verdict is then "undecided". An AI detector alone should never be enough to refute a statement.
 - Providers such as Self verify documents, not people. A new passport is a fresh start.
+- With fewer than 100 jurors in a season nothing is reviewed: no lot picks a statement, and objections are refused.
 - With few jurors a jury is cheap to buy. With 100 honest seats, about 160 bought identities decide half of all verdicts.
+- The lot does not draw itself. Someone has to call `drawLot` within 30 days, or the statement goes unreviewed. Anyone may do it.
 - All statements of one name can be linked to each other. That is the price of accountability.
 - The contract forgets strikes after three years. The chain does not.
-- Withdrawn statements cannot be challenged, and there is no appeal against a verdict.
+- Whoever withdraws in time goes unpunished: a withdrawn statement stays visible but cannot be challenged.
+- There is no appeal against a verdict.
 - Fees have to be paid by a third party (a paymaster). Otherwise the origin of the money shows which name and which jury seat belong to one person.
