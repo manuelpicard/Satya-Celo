@@ -31,6 +31,7 @@ If there is no such proof, the answer is "undetermined". Satya is meant for peop
 | Paid checks for software agents (x402) | Prototype on the test network. |
 | Satya Seal version 2 | Planned, see [Open points](#open-points). |
 | A Satya token | There is none today. If someone offers you one, it is not from this project. |
+| A currency for a person's word | [Draft](satya-agent/contracts/src/currency/README.md), not deployed, not audited. By design it cannot be bought, sold or sent. |
 
 ## Limits
 
@@ -130,7 +131,7 @@ Code and documentation: [MIT](LICENSE). Two test photos, the C2PA trust lists an
 
 **Die Idee.** KI-Detektoren raten und beschuldigen dabei manchmal die Falschen. Satya rät nicht und behauptet nicht, KI zu erkennen. Ein Mensch weist mit [Self](https://docs.self.xyz/docs/agent-id/overview/) nach, dass er ein echter, einmaliger Mensch ist. Das läuft über den Chip im Ausweis und einen Zero-Knowledge-Nachweis. Satya sieht die Ausweisdaten nie. Danach erklärt dieser Mensch auf der Celo-Blockchain: „Dieser Inhalt ist von mir, ohne KI.“ Jeder kann die Erklärung nachschlagen. Sie trägt ein Pseudonym, keinen Namen. Fehlt so ein Nachweis, lautet die Antwort „unbestimmt“. Gedacht ist Satya für Kreative, Autoren und Redaktionen.
 
-**Der Stand.** Das hier ist ein Prototyp vom Dezember 2026. Er läuft nur im Testnetz Celo Sepolia, ist nicht unabhängig geprüft und nicht für den echten Einsatz bereit. Es gibt keine öffentliche Website und kein Mainnet. Einen Satya-Token gibt es heute nicht. Wer dir einen anbietet, gehört nicht zu diesem Projekt.
+**Der Stand.** Das hier ist ein Prototyp vom Dezember 2026. Er läuft nur im Testnetz Celo Sepolia, ist nicht unabhängig geprüft und nicht für den echten Einsatz bereit. Es gibt keine öffentliche Website und kein Mainnet. Einen Satya-Token gibt es heute nicht. Wer dir einen anbietet, gehört nicht zu diesem Projekt. Im Code liegt nur ein [Entwurf für eine Währung](satya-agent/contracts/src/currency/README.md), die man weder kaufen noch verkaufen noch verschicken kann. Er läuft nirgends und ist nicht unabhängig geprüft.
 
 **Die Grenzen.**
 

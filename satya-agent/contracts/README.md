@@ -7,6 +7,7 @@ Hier liegen die Solidity-Verträge von Satya mit ihren Tests. Alle eigenen Vertr
 | `src/SatyaCelo.sol` | Register für Erklärungen, gebunden an Self Agent ID, ohne Admin | Läuft im Testnetz Celo Sepolia unter [`0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001`](https://celo-sepolia.blockscout.com/address/0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001) |
 | `src/credentials/SatyaHumanSBT.sol` | Nicht übertragbarer Nachweis „verifizierter Mensch“ (ERC-5192) | Getestet, nicht veröffentlicht |
 | `src/SatyaRegistry.sol` | Früheres Register mit eigenem HMN-Credential und Betreiber | Nur für die lokale Demo |
+| `src/currency/` | Entwurf einer nicht übertragbaren Währung für das eigene Wort, mit ausgeloster Jury ([Beschreibung](src/currency/README.md)) | Getestet, nicht veröffentlicht. Die Bausteine für Identität und Zufall fehlen noch |
 
 ## Testen
 
