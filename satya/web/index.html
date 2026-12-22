@@ -237,7 +237,7 @@ async function example(name, art){
       const x = c.x402;
       $("#celoStatus").innerHTML =
         `Jede Erklärung ist an eine <b>eindeutige Person</b> gebunden – über Self Agent ID, nicht über eine Wallet. ` +
-        `Wer sich widerspricht, kann von jedem widerlegt werden, ohne Betreiber.` +
+        `Zu jedem Inhalt zählt nur eine Erklärung pro Person. Einen Betreiber gibt es nicht.` +
         `<br><b>Vertrag:</b> <a href="${esc(c.celo.explorer)}" target="_blank" rel="noopener">${esc(c.celo.address.slice(0,10))}…</a> · Chain ${c.celo.chainId} · Block ${c.celo.block}` +
         (x ? `<br><b>Für Agenten:</b> ${esc(x.price)} pro Prüfung über x402 (<code>POST /api/x402/verify</code>), Abrechnung ${esc(x.settlement)}` : "");
     }

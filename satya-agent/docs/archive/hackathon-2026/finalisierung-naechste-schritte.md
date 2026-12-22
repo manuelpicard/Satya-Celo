@@ -103,5 +103,5 @@ Vor einer Nutzung mit echten Nutzern oder wertvollen Inhalten:
 - [CeloDev-Ankündigung: Kick-off am 6. Oktober und Anmeldung über Loops House](https://x.com/CeloDevs/status/2106021545999258063)
 - [Agents on Open Rails – Kick-off und Programmbeschreibung](https://lu.ma/uk27jw1q)
 - [Celo-Dokumentation zu Agents, x402 und Celo](https://docs.celo.org/build-on-celo/build-with-ai/overview)
-- [Lokaler Projektstand und offene Punkte](../TODO.md)
-- [README und Demo-Artefakte](../README.md)
+- [Lokaler Projektstand und offene Punkte](TODO.md)
+- [README und Demo-Artefakte](../../../README.md)

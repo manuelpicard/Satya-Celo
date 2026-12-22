@@ -2,6 +2,8 @@
 
 **Prototyp · Stand 5. Oktober 2026**
 
+> **Hinweis vom 22. Dezember 2026:** Dies ist das Konzept vom Oktober. Es beschreibt noch die eigene Menschen-Schicht HMN mit einem Betreiber, der Personen sperren kann. Das neue Produkt Satya Seal setzt dafür auf Self und auf ein Register ohne Betreiber. Den aktuellen Stand und die Grenzen nennt das [README im Hauptordner](../../README.md#deutsch).
+
 ## 1. Die ehrliche Antwort zuerst
 
 Du wolltest ein System, das **todsicher** sagt, ob ein Inhalt von irgendeiner KI stammt. So wie die Frage gestellt ist, kann das kein System leisten, auch Satya nicht. Das liegt nicht an fehlender Rechenleistung oder schlechter Programmierung, sondern ist in der Forschung belegt. Ein Text, den ein Sprachmodell geschrieben und danach ein zweites Modell umformuliert hat, unterscheidet sich statistisch nicht verlässlich von einem menschlichen Text [1]. Robuste Wasserzeichen für generative Modelle sind unter realistischen Annahmen nachweislich unmöglich [2]. Lokal betriebene Open-Source-Modelle markieren ihre Ausgaben überhaupt nicht. Jedes Werkzeug, das trotzdem „98 % KI“ meldet, rät. Ein Detektor, der falsch liegt, erzeugt eine **falsche Beschuldigung mit scheinbarer Gewissheit**. Ein fehlender Herkunftsnachweis bedeutet dagegen nur, dass eine Information fehlt [3].

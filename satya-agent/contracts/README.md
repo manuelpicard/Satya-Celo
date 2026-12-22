@@ -1,54 +1,47 @@
-# Satya Human Credential (Soulbound)
+# Satya Verträge
 
-Dieser Foundry-Ordner enthält Satya's optionales **nicht übertragbares Menschen-Credential**. Der Contract `src/credentials/SatyaHumanSBT.sol` implementiert ERC-721 plus [ERC-5192](https://eips.ethereum.org/EIPS/eip-5192) und bindet genau ein Credential an den stabilen Self-Human-Nullifier.
+Hier liegen die Solidity-Verträge von Satya mit ihren Tests. Alle eigenen Verträge stehen unter der [MIT-Lizenz](../../LICENSE). Keiner davon wurde unabhängig geprüft.
 
-> Das Credential besagt ausschließlich, dass die aktuelle Self-Prüfung für die gebundene Person gültig ist. Es beweist **nicht**, dass ein Inhalt von einem Menschen geschrieben, aufgenommen oder erstellt wurde, und ist kein KI-Detektor.
+| Vertrag | Zweck | Stand |
+|---|---|---|
+| `src/SatyaCelo.sol` | Register für Erklärungen, gebunden an Self Agent ID, ohne Admin | Läuft im Testnetz Celo Sepolia unter [`0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001`](https://celo-sepolia.blockscout.com/address/0x58d5f2c2ac866D7828b7e2Bf1A3542C3536c3001) |
+| `src/credentials/SatyaHumanSBT.sol` | Nicht übertragbarer Nachweis „verifizierter Mensch“ (ERC-5192) | Getestet, nicht veröffentlicht |
+| `src/SatyaRegistry.sol` | Früheres Register mit eigenem HMN-Credential und Betreiber | Nur für die lokale Demo |
 
-## Verhalten
+## Testen
 
-- `claim(agentId)`: Der Aufrufer muss Eigentümer einer Self Agent ID sein; Self muss einen vorhandenen, frischen Menschenbeweis, einen nichtleeren Nullifier und ein gültiges Ablaufdatum melden.
-- Pro Self-Nullifier kann nur ein Credential existieren. Weitere Self Agent IDs derselben Person aktualisieren das bestehende Credential statt ein zweites zu minten.
-- Übertragungen und Freigaben (`transferFrom`, `safeTransferFrom`, `approve`, `setApprovalForAll`) sind gesperrt. `locked(tokenId)` ist immer `true`; der Contract meldet `IERC5192` über `supportsInterface`.
-- `isHuman(wallet)` ist nur dann `true`, wenn das Self-Credential noch frisch und nicht abgelaufen ist und die Wallet weiterhin Eigentümerin der gebundenen Agent-ID ist.
-- Wallet-Wiederherstellung ist ein eigener Schritt: Dieselbe Person muss mit frischem Self-Beweis eine Agent-ID unter der neuen Wallet kontrollieren und `recover(agentId)` ausführen. Dabei wird der alte Token verbrannt und ein neuer ausgegeben.
-- Die holderseitige Funktion `renounce()` verbrennt den aktuellen Token. Ein späterer Claim erfordert wieder einen frischen Self-Beweis.
-- Es gibt keinen Admin, zentralen Issuer oder Upgrade-Pfad.
-
-## Ordnerstruktur
-
-```text
-contracts/
-├── README.md
-├── foundry.toml
-├── script/DeploySatyaHumanSBT.s.sol
-├── lib/ (versionierte Foundry/OpenZeppelin-Submodule aus dem Repo-Root)
-├── src/
-│   ├── credentials/SatyaHumanSBT.sol
-│   └── interfaces/{IERC5192,ISelfAgentRegistry}.sol
-└── test/
-    ├── credentials/SatyaHumanSBT.t.sol
-    └── mocks/Mocks.sol
-```
-
-## Lokal testen
-
-Nach einem Clone ohne `--recurse-submodules` zunächst aus dem Repository-Root:
+Du brauchst [Foundry](https://getfoundry.sh). Die Bibliotheken liegen fest im Ordner `lib/`: OpenZeppelin Contracts 5.7.0 und forge-std 1.17.0. Ein `git submodule update` ist nicht nötig.
 
 ```bash
-git submodule update --init --recursive
-cd contracts
+cd satya-agent/contracts
 forge test
 ```
 
-OpenZeppelin Contracts (`v5.7.0`) und `forge-std` (`v1.17.0`) sind als Submodule auf konkrete Commits gepinnt. Die Contract-Tests decken Claim, Aktualisierung, EIP-5192-Sperre, fehlgeschlagene Übertragung/Freigabe, Ablauf, Relink, einmalige Ausgabe, Recovery und Burn ab.
+GitHub führt die Tests bei jeder Änderung und einmal pro Woche aus.
 
-## Deployment-Status
+## Bekannte Schwächen von SatyaCelo (Version 1)
 
-Das Skript `script/DeploySatyaHumanSBT.s.sol` ist absichtlich **nur für Celo Sepolia** freigeschaltet (Chain ID `11142220`) und bricht auf Mainnet oder anderen Chains ab. Es wurde in dieser Umsetzung **nicht ausgeführt**; es gibt daher noch keine SBT-Contract-Adresse. Für einen späteren Testnet-Deploy sind ein separat bestätigter Wallet-Account und Test-CELO nötig. Mainnet-Deployment ist nicht vorbereitet.
+- **Datenschutz:** Jede Erklärung speichert den Self-Nullifier, die Wallet und die Agent-ID öffentlich. So lassen sich alle Erklärungen eines Menschen dauerhaft verknüpfen. Der Vertrag ist deshalb nicht für echte Identitäten gedacht.
+- **`proveSelfContradiction` kann nie greifen:** Die Funktion sucht zwei gegensätzliche Erklärungen desselben Menschen zum selben Inhalt. Der Vertrag lässt aber nur eine Erklärung je Mensch und Inhalt zu und lehnt die zweite mit `AlreadyDeclared` ab, auch nach einem Widerruf. Kein Test zeigt einen erfolgreichen Aufruf.
 
-## Datenschutz- und Vertrauenshinweise
+Version 2 muss beides lösen. Der Vertrag im Testnetz lässt sich nicht ändern, weil er keinen Admin und keinen Upgrade-Weg hat.
 
-- Die EVM-Adresse, Agent-ID und Transaktionen sind öffentlich.
-- Self-Nullifier sind pseudonym und können innerhalb des Self-Systems wiedererkannt/verknüpft werden; dieses Credential bietet keine Anonymitätsgarantie. Keine Pass- oder Ausweisdaten werden im Token-Metadatum gespeichert.
-- Satya vertraut für Einzigartigkeit, Frische und Ablauf des Identitätsbeweises dem fest verdrahteten Self-Agent-Registry-Contract auf der gewählten Chain.
-- Der Code ist ein Hackathon-Prototyp und wurde nicht extern auditiert. Vor einem produktiven oder Mainnet-Einsatz sind unabhängiger Contract- und Datenschutz-Review erforderlich.
+## SatyaHumanSBT
+
+Der Nachweis besagt nur, dass die Self-Prüfung für diese Person gerade gültig ist. Er sagt nicht, dass ein Inhalt von einem Menschen stammt, und er erkennt keine KI.
+
+- **Ausgeben:** `claim(agentId)` klappt nur für den Eigentümer einer Self Agent ID mit gültigem, frischem Menschen-Nachweis.
+- **Einmalig:** Pro Self-Nullifier gibt es einen Nachweis. Weitere Agent-IDs derselben Person erneuern ihn, statt einen zweiten zu erzeugen.
+- **Nicht übertragbar:** Übertragungen und Freigaben sind gesperrt, `locked(tokenId)` ist immer `true`.
+- **Gültigkeit:** `isHuman(wallet)` ist nur `true`, solange der Nachweis frisch ist und die Wallet die verknüpfte Agent-ID noch besitzt.
+- **Neue Wallet:** Mit `recover(agentId)` zieht dieselbe Person ihren Nachweis um. Der alte Token wird dabei gelöscht.
+- **Zurückgeben:** `renounce()` löscht den eigenen Token.
+
+Es gibt keinen Admin und keinen Upgrade-Weg. Auch hier sind Wallet und Agent-ID öffentlich, und der Nullifier lässt sich aus dem Speicher des Vertrags lesen. Satya verlässt sich bei Einmaligkeit und Gültigkeit auf den Registry-Vertrag von Self.
+
+## Veröffentlichen
+
+- `script/DeploySatyaHumanSBT.s.sol` läuft nur auf Celo Sepolia und bricht auf jedem anderen Netz ab. Es wurde noch nicht ausgeführt.
+- `script/DeployCelo.s.sol` ist das Skript für `SatyaCelo`. Es kennt neben Celo Sepolia auch das Mainnet. Führe es dort nicht aus.
+
+Ein Mainnet-Deployment ist nicht vorgesehen, solange Version 2, eine unabhängige Prüfung und eine Datenschutz-Folgenabschätzung fehlen.

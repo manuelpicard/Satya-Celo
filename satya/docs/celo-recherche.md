@@ -1,13 +1,6 @@
-# Satya auf Celo – Hackathon „Agents on Open Rails"
+# Bausteine auf Celo: Recherche vom Oktober 2026
 
-## Hackathon
-- Veranstalter: Celo / CeloDevs. Name: **Agents on Open Rails**.
-- Kick-off: 6. Okt 2026, 12:00 GMT (lu.ma/uk27jw1q, YouTube ik4_h2hhDME). Banner docs.celo.org.
-- Preise: $5.000 über drei Tracks + Mentoring + 3 Monate Chainstack Growth für ausgewählte Projekte.
-- Tracks (Celo-Tweet 2105674393632579808): Stable Agents: LatAm (mit Ripio) · Stable Agents: Open Corridors · Build with `buy` (Celo x402-Marktplatz).
-- Kick-off deckt ab: Ripio-Lokalwährungs-Stablecoins, Textile FX, USA₮ über Celo x402-Facilitator, `buy` (Agent-Service-Marktplatz).
-- Registrierung über „Loops House". Frühere Celo-Hackathons: `npx skills add https://celobuilders.xyz`.
-- Regeln früherer Celo-Hackathons: öffentliches GitHub-Repo, Mainnet zählt (Testnet nicht), unabhängige Gegenparteien, Code während des Hackathons geschrieben (bestehende Projekte dürfen mit neuer Arbeit antreten, Commit-Historie wird geprüft).
+Adressen und Schnittstellen, auf denen Satya aufbaut. Alles hat den Stand vom Oktober 2026. Prüfe es vor einer neuen Verwendung in der Dokumentation von [Celo](https://docs.celo.org) und [Self](https://docs.self.xyz).
 
 ## Celo-Netzwerke
 | | Mainnet | Sepolia-Testnet |
@@ -80,12 +73,3 @@ Es gibt **keine** On-Chain-Rückwärtszuordnung Wallet → agentId. Aufrufer mus
 - Middleware `@x402/express`, `@x402/hono` (v2).
 - Fee Abstraction: Gas in Stablecoins über `feeCurrency` (CIP-64), bei USDC/USDT Adapter-Adresse verwenden.
 - Attribution Tags: ERC-8021, `@celo/attribution-tags`.
-
-## Plan: was für den Hackathon neu gebaut wird
-Satya (Prüfschicht für Inhaltsherkunft) wird zur **Herkunftsschicht der Agenten-Ökonomie auf Celo**:
-
-1. `IHumanSource`-Abstraktion im Registry: Adapter für **Self Agent ID** (Nullifier als `personId`) neben dem bestehenden HMN-Adapter.
-2. **ERC-8004-Agenten als KI-Deklaranten**: statt kuratierter Anbieterliste darf jede in der Identity Registry registrierte Agent-Wallet ihre eigenen Ausgaben als KI deklarieren – permissionless und mit Reputation.
-3. **x402-bezahlter Prüfdienst**: `POST /verify` kostet eine Mikrozahlung in USDC über den Celo-Facilitator. Passt auf Track „Build with `buy`".
-4. **Agent-Authentifizierung** über Self-Agent-ID-Header.
-5. Deployment auf Celo Sepolia, später Mainnet.
