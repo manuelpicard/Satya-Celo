@@ -1,0 +1,13 @@
+# Entwicklerdateien von OpenZeppelin, absichtlich nicht im Repo.
+#
+# Foundry und die Satya-Contracts brauchen sie nicht. Dependabot hält sie aber für Abhängigkeiten
+# von Satya. Folge am 22.12.2026: 94 von 95 offenen Warnungen, fehlgeschlagene Läufe und Update-PRs
+# für Werkzeuge, die hier nie laufen. dependabot.yml hilft dagegen nicht, weil Warnungen und
+# Sicherheits-Updates sich nicht nach den Ordnern dort richten.
+#
+# Wer eine neue Version einspielt: Diese Dateien bleiben durch die Einträge hier von selbst draußen.
+# Die Version der Bibliothek steht in openzeppelin-contracts/contracts/package.json.
+/openzeppelin-contracts/package.json
+/openzeppelin-contracts/package-lock.json
+/openzeppelin-contracts/fv-requirements.txt
+/openzeppelin-contracts/scripts/solhint-custom/package.json
