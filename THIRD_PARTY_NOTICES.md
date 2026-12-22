@@ -73,6 +73,9 @@ SOFTWARE.
 |---|---|---|
 | OpenZeppelin Contracts 5.7.0 | `satya-agent/contracts/lib/openzeppelin-contracts` | [MIT](satya-agent/contracts/lib/openzeppelin-contracts/LICENSE) |
 | Forge Standard Library 1.17.0 | `satya-agent/contracts/lib/forge-std` | [MIT](satya-agent/contracts/lib/forge-std/LICENSE-MIT) or [Apache-2.0](satya-agent/contracts/lib/forge-std/LICENSE-APACHE) |
+| Semaphore contracts 4.14.5 (unchanged, contract files only) | `satya-agent/contracts/lib/semaphore` | [MIT](satya-agent/contracts/lib/semaphore/LICENSE) |
+| zk-kit LeanIMT 2.0.1 (unchanged, contract files only) | `satya-agent/contracts/lib/zk-kit-lean-imt` | [MIT](satya-agent/contracts/lib/zk-kit-lean-imt/LICENSE) |
+| [poseidon-solidity](https://github.com/chancehudson/poseidon-solidity) 0.0.5 by Chance Hudson (unchanged, one file) | `satya-agent/contracts/lib/poseidon-solidity` | MIT, as stated in the file and in its npm package |
 
 Python and npm packages are not part of this repository. They are installed from their registries under their own licenses.
 
